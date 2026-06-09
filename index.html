@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Science Research with AI | Interactive Learning WebApp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap');
+    * { font-family: 'Noto Sans Thai', sans-serif; }
+    html { scroll-behavior: smooth; }
+    .glass { background: rgba(255,255,255,.78); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.55); }
+    .darkGlass { background: rgba(15,23,42,.85); backdrop-filter: blur(18px); border: 1px solid rgba(148,163,184,.18); }
+    .gradient-text { background: linear-gradient(135deg,#2563eb,#7c3aed,#db2777); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .module-card { transition: .25s ease; }
+    .module-card:hover { transform: translateY(-4px); }
+    .active-tab { background: linear-gradient(135deg,#2563eb,#7c3aed); color: white; box-shadow: 0 10px 20px rgba(37,99,235,.25); }
+    .fadeIn { animation: fadeIn .35s ease; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+    .print-only { display: none; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: white !important; }
+      .glass, .darkGlass { box-shadow: none !important; border: 1px solid #ddd !important; background: white !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-900">
+  <div class="fixed inset-0 -z-10">
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100"></div>
+    <div class="absolute top-0 left-0 w-72 h-72 bg-blue-300 rounded-full blur-3xl opacity-50"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 bg-fuchsia-300 rounded-full blur-3xl opacity-45"></div>
+  </div>
+
+  <nav class="no-print sticky top-0 z-40 darkGlass text-white">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-fuchsia-500 grid place-items-center font-extrabold">AI</div>
+        <div>
+          <h1 class="font-extrabold leading-tight">Social Science Research with AI</h1>
+          <p class="text-xs text-slate-300">Interactive WebApp สำหรับเรียนและฝึกทำ Proposal จริง</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 text-sm">
+        <a href="#dashboard" class="px-3 py-2 rounded-xl hover:bg-white/10">Dashboard</a>
+        <a href="#modules" class="px-3 py-2 rounded-xl hover:bg-white/10">Modules</a>
+        <a href="#labs" class="px-3 py-2 rounded-xl hover:bg-white/10">Labs</a>
+        <a href="#canvas" class="px-3 py-2 rounded-xl hover:bg-white/10">Research Canvas</a>
+        <a href="#quiz" class="px-3 py-2 rounded-xl hover:bg-white/10">Quiz</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="max-w-7xl mx-auto px-4 pt-10 pb-8">
+    <div class="glass rounded-[2rem] p-6 md:p-10 shadow-2xl">
+      <div class="grid lg:grid-cols-2 gap-8 items-center">
+        <div>
+          <p class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-blue-700 font-semibold text-sm">
+            🚀 5 Modules • 12 ชั่วโมง • AI Research Workflow
+          </p>
+          <h2 class="mt-5 text-3xl md:text-5xl font-extrabold leading-tight">
+            เรียนใช้ AI ทำงานวิจัยสังคมศาสตร์แบบ
+            <span class="gradient-text">ตั้งโจทย์ → ค้นวรรณกรรม → ออกแบบวิจัย → เขียน Proposal</span>
+          </h2>
+          <p class="mt-5 text-slate-700 leading-8">
+            เว็บนี้ออกแบบเป็นห้องเรียนส่วนตัวสำหรับฝึกใช้ AI อย่างเป็นระบบ โดยเน้นผลลัพธ์จริง:
+            Problem Statement, Research Gap, RQ/Objectives, Conceptual Framework, Methodology Draft,
+            AI Use Disclosure และ Mini Presentation
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button onclick="scrollToId('modules')" class="px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold shadow-lg">เริ่มเรียน</button>
+            <button onclick="scrollToId('canvas')" class="px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold border border-slate-200">สร้าง Research Canvas</button>
+            <button onclick="printReport()" class="px-5 py-3 rounded-2xl bg-blue-600 text-white font-bold shadow-lg">พิมพ์/บันทึก PDF</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="rounded-3xl p-5 bg-white shadow-xl">
+            <div class="text-3xl">🧭</div>
+            <h3 class="mt-3 font-extrabold">Research Compass</h3>
+            <p class="text-sm text-slate-600 mt-2">จัดระเบียบคำถามวิจัย ช่องว่าง และเป้าหมาย</p>
+          </div>
+          <div class="rounded-3xl p-5 bg-white shadow-xl">
+            <div class="text-3xl">📚</div>
+            <h3 class="mt-3 font-extrabold">Literature Lab</h3>
+            <p class="text-sm text-slate-600 mt-2">วางแผนค้น คัดกรอง และสังเคราะห์วรรณกรรม</p>
+          </div>
+          <div class="rounded-3xl p-5 bg-white shadow-xl">
+            <div class="text-3xl">🧪</div>
+            <h3 class="mt-3 font-extrabold">Method Builder</h3>
+            <p class="text-sm text-slate-600 mt-2">ช่วยคิด qualitative, quantitative, mixed methods</p>
+          </div>
+          <div class="rounded-3xl p-5 bg-white shadow-xl">
+            <div class="text-3xl">🛡️</div>
+            <h3 class="mt-3 font-extrabold">AI Ethics</h3>
+            <p class="text-sm text-slate-600 mt-2">ตรวจ hallucination, bias, privacy และ citation</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pb-16">
+    <section id="dashboard" class="grid lg:grid-cols-3 gap-6 mb-8">
+      <div class="glass rounded-3xl p-6 shadow-xl">
+        <h2 class="text-xl font-extrabold">Progress</h2>
+        <p class="text-sm text-slate-600 mt-1">ติ๊กบทเรียนที่เรียนจบ ระบบจะบันทึกในเครื่องคุณ</p>
+        <div class="mt-5 h-4 rounded-full bg-slate-200 overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-blue-600 to-fuchsia-600" style="width:0%"></div>
+        </div>
+        <div class="mt-3 flex justify-between text-sm font-semibold">
+          <span id="progressText">0%</span>
+          <span id="badgeText">เริ่มต้น</span>
+        </div>
+      </div>
+      <div class="glass rounded-3xl p-6 shadow-xl">
+        <h2 class="text-xl font-extrabold">Your Research Sprint</h2>
+        <p class="text-sm text-slate-600 mt-1">เลือกเป้าหมายหลักวันนี้</p>
+        <select id="sprintGoal" class="mt-4 w-full rounded-2xl border-slate-200 p-3" onchange="saveState()">
+          <option value="">-- เลือกเป้าหมาย --</option>
+          <option>ตั้งโจทย์วิจัยให้ชัด</option>
+          <option>ค้นและสังเคราะห์วรรณกรรม</option>
+          <option>ออกแบบวิธีวิจัย</option>
+          <option>เขียน Proposal ฉบับแรก</option>
+          <option>ตรวจจริยธรรมและ AI disclosure</option>
+        </select>
+        <p id="sprintTip" class="mt-3 text-sm text-blue-700 font-semibold"></p>
+      </div>
+      <div class="glass rounded-3xl p-6 shadow-xl">
+        <h2 class="text-xl font-extrabold">Skill Radar</h2>
+        <canvas id="skillChart" height="170"></canvas>
+      </div>
+    </section>
+
+    <section id="modules" class="mb-8">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-3xl font-extrabold">5 Learning Modules</h2>
+          <p class="text-slate-700 mt-2">เรียนตามลำดับ หรือเลือกเฉพาะบทที่ต้องการฝึก</p>
+        </div>
+        <button onclick="resetProgress()" class="no-print px-4 py-2 rounded-xl bg-white border border-slate-200 font-semibold">Reset Progress</button>
+      </div>
+      <div id="moduleGrid" class="grid md:grid-cols-2 xl:grid-cols-5 gap-4"></div>
+    </section>
+
+    <section class="glass rounded-[2rem] p-5 md:p-7 shadow-xl mb-8">
+      <div class="flex flex-wrap gap-2 mb-5" id="moduleTabs"></div>
+      <div id="moduleContent" class="fadeIn"></div>
+    </section>
+
+    <section id="labs" class="mb-8">
+      <h2 class="text-3xl font-extrabold mb-5">Interactive Labs</h2>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="glass rounded-[2rem] p-6 shadow-xl">
+          <h3 class="text-2xl font-extrabold">🧠 Prompt Builder: Co-STAR for Research</h3>
+          <p class="text-slate-700 mt-2">กรอกข้อมูล แล้วระบบจะสร้าง prompt พร้อมใช้สำหรับ ChatGPT / Claude / Gemini</p>
+          <div class="mt-4 grid gap-3">
+            <input id="pbContext" class="rounded-2xl p-3 border" placeholder="Context: บริบทงานวิจัย เช่น นักศึกษาปริญญาโท สาขาสังคมศาสตร์สุขภาพ">
+            <input id="pbObjective" class="rounded-2xl p-3 border" placeholder="Objective: ต้องการให้ AI ช่วยทำอะไร">
+            <input id="pbStyle" class="rounded-2xl p-3 border" placeholder="Style: โทน/รูปแบบคำตอบ เช่น ตาราง, bullet, academic Thai">
+            <input id="pbTone" class="rounded-2xl p-3 border" placeholder="Tone: เช่น สุภาพ วิชาการ รอบคอบ">
+            <input id="pbAudience" class="rounded-2xl p-3 border" placeholder="Audience: ผู้อ่าน เช่น อาจารย์ที่ปรึกษา คณะกรรมการจริยธรรม">
+            <input id="pbResponse" class="rounded-2xl p-3 border" placeholder="Response: รูปแบบผลลัพธ์ เช่น 3 alternatives พร้อมเหตุผล">
+            <button onclick="buildPrompt()" class="px-5 py-3 rounded-2xl bg-blue-600 text-white font-bold">Generate Prompt</button>
+            <textarea id="promptOutput" class="rounded-2xl p-4 border h-56" placeholder="Prompt จะปรากฏที่นี่"></textarea>
+            <button onclick="copyText('promptOutput')" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Copy Prompt</button>
+          </div>
+        </div>
+
+        <div class="glass rounded-[2rem] p-6 shadow-xl">
+          <h3 class="text-2xl font-extrabold">📚 Literature Search Planner</h3>
+          <p class="text-slate-700 mt-2">ช่วยแปลงหัวข้อกว้าง ๆ เป็น keyword, synonym และ search string</p>
+          <div class="mt-4 grid gap-3">
+            <input id="litTopic" class="rounded-2xl p-3 border" placeholder="หัวข้อ เช่น AI literacy among community health workers">
+            <input id="litPopulation" class="rounded-2xl p-3 border" placeholder="Population/Context เช่น บุคลากรสาธารณสุขระดับปฐมภูมิ">
+            <input id="litConcept" class="rounded-2xl p-3 border" placeholder="Concept เช่น ความพร้อมใช้ AI, digital literacy">
+            <input id="litOutcome" class="rounded-2xl p-3 border" placeholder="Outcome เช่น adoption, trust, perceived usefulness">
+            <button onclick="buildLitPlan()" class="px-5 py-3 rounded-2xl bg-purple-600 text-white font-bold">Create Search Plan</button>
+            <div id="litOutput" class="rounded-2xl p-4 bg-white border min-h-56 text-sm leading-7"></div>
+          </div>
+        </div>
+
+        <div class="glass rounded-[2rem] p-6 shadow-xl">
+          <h3 class="text-2xl font-extrabold">🔎 Research Gap Analyzer</h3>
+          <p class="text-slate-700 mt-2">บันทึกสิ่งที่วรรณกรรม “รู้แล้ว / ยังไม่รู้ / วิธีศึกษาที่ยังขาด”</p>
+          <div class="mt-4 grid gap-3">
+            <textarea id="known" class="rounded-2xl p-3 border h-24" placeholder="Known: งานก่อนหน้าพบอะไรบ้าง"></textarea>
+            <textarea id="unknown" class="rounded-2xl p-3 border h-24" placeholder="Unknown: ยังไม่รู้อะไร / ข้อถกเถียงคืออะไร"></textarea>
+            <textarea id="methodGap" class="rounded-2xl p-3 border h-24" placeholder="Method Gap: วิธีวิจัยเดิมมีข้อจำกัดอะไร"></textarea>
+            <button onclick="analyzeGap()" class="px-5 py-3 rounded-2xl bg-pink-600 text-white font-bold">Generate Gap Statement</button>
+            <textarea id="gapOutput" class="rounded-2xl p-4 border h-40"></textarea>
+          </div>
+        </div>
+
+        <div class="glass rounded-[2rem] p-6 shadow-xl">
+          <h3 class="text-2xl font-extrabold">🧪 Methodology Builder</h3>
+          <p class="text-slate-700 mt-2">เลือกชนิดงานวิจัย แล้วสร้างโครงร่างวิธีวิจัยเบื้องต้น</p>
+          <div class="mt-4 grid gap-3">
+            <select id="methodType" class="rounded-2xl p-3 border">
+              <option>Qualitative</option>
+              <option>Quantitative</option>
+              <option>Mixed Methods</option>
+            </select>
+            <input id="methodSetting" class="rounded-2xl p-3 border" placeholder="Setting เช่น โรงพยาบาลชุมชน / มหาวิทยาลัย / ชุมชนเมือง">
+            <input id="methodSample" class="rounded-2xl p-3 border" placeholder="Participants/Sample เช่น อาจารย์มหาวิทยาลัย 20 คน">
+            <input id="methodInstrument" class="rounded-2xl p-3 border" placeholder="Instrument เช่น interview guide / questionnaire / scale">
+            <button onclick="buildMethod()" class="px-5 py-3 rounded-2xl bg-emerald-600 text-white font-bold">Build Methodology Draft</button>
+            <textarea id="methodOutput" class="rounded-2xl p-4 border h-56"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="canvas" class="glass rounded-[2rem] p-6 md:p-8 shadow-xl mb-8">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <h2 class="text-3xl font-extrabold">Research Proposal Canvas</h2>
+          <p class="text-slate-700 mt-2">กรอกทีละช่อง แล้วกดสร้างสรุปข้อเสนอโครงการฉบับย่อ</p>
+        </div>
+        <div class="flex gap-2 no-print">
+          <button onclick="saveState()" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Save</button>
+          <button onclick="generateProposal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">Generate Summary</button>
+        </div>
+      </div>
+      <div class="mt-6 grid md:grid-cols-2 gap-4">
+        <label class="block"><span class="font-bold">1. Working Title</span><input id="title" class="mt-2 w-full rounded-2xl p-3 border" placeholder="ชื่อเรื่องชั่วคราว"></label>
+        <label class="block"><span class="font-bold">2. Background Problem</span><textarea id="background" class="mt-2 w-full rounded-2xl p-3 border h-28" placeholder="ปัญหาเกิดขึ้นที่ไหน สำคัญอย่างไร"></textarea></label>
+        <label class="block"><span class="font-bold">3. Research Gap</span><textarea id="researchGap" class="mt-2 w-full rounded-2xl p-3 border h-28" placeholder="งานเดิมยังขาดอะไร"></textarea></label>
+        <label class="block"><span class="font-bold">4. Research Questions</span><textarea id="rq" class="mt-2 w-full rounded-2xl p-3 border h-28" placeholder="คำถามวิจัย 1–3 ข้อ"></textarea></label>
+        <label class="block"><span class="font-bold">5. Objectives</span><textarea id="objectives" class="mt-2 w-full rounded-2xl p-3 border h-28" placeholder="วัตถุประสงค์หลัก/รอง"></textarea></label>
+        <label class="block"><span class="font-bold">6. Conceptual Framework</span><textarea id="framework" class="mt-2 w-full rounded-2xl p-3 border h-28" placeholder="ตัวแปร/แนวคิด/ความสัมพันธ์"></textarea></label>
+        <label class="block"><span class="font-bold">7. Methodology</span><textarea id="methodology" class="mt-2 w-full rounded-2xl p-3 border h-28" placeholder="design, setting, sample, instrument, analysis"></textarea></label>
+        <label class="block"><span class="font-bold">8. Ethics & AI Disclosure</span><textarea id="ethics" class="mt-2 w-full rounded-2xl p-3 border h-28" placeholder="privacy, consent, AI use, citation verification"></textarea></label>
+      </div>
+      <div class="mt-6 rounded-3xl bg-white p-5 border">
+        <h3 class="text-xl font-extrabold">Generated Proposal Summary</h3>
+        <div id="proposalOutput" class="mt-3 whitespace-pre-wrap leading-8 text-slate-800"></div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-2 gap-6 mb-8">
+      <div class="glass rounded-[2rem] p-6 shadow-xl">
+        <h2 class="text-2xl font-extrabold">🛡️ Responsible AI Checklist</h2>
+        <div id="ethicsChecklist" class="mt-4 grid gap-3"></div>
+        <div class="mt-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm leading-7">
+          <b>หลักจำง่าย:</b> AI ช่วยคิดได้ แต่ผู้วิจัยต้องรับผิดชอบความถูกต้องทั้งหมด โดยเฉพาะ citation, privacy, bias และการเปิดเผยการใช้ AI
+        </div>
+      </div>
+      <div class="glass rounded-[2rem] p-6 shadow-xl">
+        <h2 class="text-2xl font-extrabold">🎤 Mini Presentation Builder</h2>
+        <p class="text-slate-700 mt-2">เตรียมนำเสนอ 5 นาทีแบบคณะกรรมการเข้าใจเร็ว</p>
+        <div class="mt-4 grid gap-3">
+          <input id="pitchProblem" class="rounded-2xl p-3 border" placeholder="ปัญหาหลักใน 1 ประโยค">
+          <input id="pitchGap" class="rounded-2xl p-3 border" placeholder="ช่องว่างงานวิจัยใน 1 ประโยค">
+          <input id="pitchMethod" class="rounded-2xl p-3 border" placeholder="วิธีวิจัยใน 1 ประโยค">
+          <input id="pitchContribution" class="rounded-2xl p-3 border" placeholder="ประโยชน์/Contribution ใน 1 ประโยค">
+          <button onclick="buildPitch()" class="px-5 py-3 rounded-2xl bg-orange-600 text-white font-bold">Generate Pitch</button>
+          <textarea id="pitchOutput" class="rounded-2xl p-4 border h-52"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" class="glass rounded-[2rem] p-6 md:p-8 shadow-xl mb-8">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <h2 class="text-3xl font-extrabold">Quiz & Scenario Game</h2>
+          <p class="text-slate-700 mt-2">ทดสอบความเข้าใจเรื่อง AI Research Workflow</p>
+        </div>
+        <button onclick="restartQuiz()" class="no-print px-4 py-2 rounded-xl bg-white border font-bold">Restart</button>
+      </div>
+      <div id="quizBox" class="mt-6"></div>
+    </section>
+
+    <section class="glass rounded-[2rem] p-6 shadow-xl">
+      <h2 class="text-2xl font-extrabold">แผนเรียน 2 วันแบบทำตามได้จริง</h2>
+      <div class="mt-5 grid lg:grid-cols-2 gap-6">
+        <div class="rounded-3xl bg-white p-5 border">
+          <h3 class="font-extrabold text-xl">Day 1: Discover & Design</h3>
+          <ol class="mt-3 list-decimal list-inside leading-8 text-slate-700">
+            <li>เข้าใจ AI/LLM/Agentic AI และข้อจำกัด</li>
+            <li>ฝึก Prompt Engineering ด้วย Co-STAR</li>
+            <li>ใช้ AI ช่วยค้นวรรณกรรมอย่างมีระบบ</li>
+            <li>วิเคราะห์ Problem, Gap, RQ และ Objective</li>
+            <li>ร่าง Conceptual Framework</li>
+          </ol>
+        </div>
+        <div class="rounded-3xl bg-white p-5 border">
+          <h3 class="font-extrabold text-xl">Day 2: Method & Proposal</h3>
+          <ol class="mt-3 list-decimal list-inside leading-8 text-slate-700">
+            <li>ออกแบบ qualitative / quantitative / mixed methods</li>
+            <li>สร้าง questionnaire, interview guide, coding framework</li>
+            <li>เขียน proposal แบบตรวจสอบได้</li>
+            <li>ทำ AI Use Disclosure และ citation verification</li>
+            <li>นำเสนอ mini proposal และรับ feedback</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="print-only mt-8">
+      <h1>Research Proposal Canvas Report</h1>
+      <div id="printReportContent"></div>
+    </section>
+  </main>
+
+  <footer class="no-print py-8 text-center text-slate-600 text-sm">
+    Built as a single-file learning webapp • HTML + Tailwind CDN + Vanilla JS • Deploy-ready for GitHub Pages
+  </footer>
+
+<script>
+const modules = [
+  {
+    id: 1,
+    title: "Foundations of Modern AI",
+    icon: "🤖",
+    goal: "เข้าใจ Traditional AI, Generative AI, LLM, Agentic AI และบทบาท AI Research Assistant",
+    lessons: [
+      "AI ไม่ใช่ผู้วิจัย แต่เป็นผู้ช่วยคิด ค้น ตรวจ และจัดระบบ",
+      "LLM เก่งด้านภาษาและ pattern แต่มีโอกาสสร้างคำตอบผิดอย่างมั่นใจ",
+      "Agentic AI เหมาะกับ workflow ที่มีหลายขั้น เช่น ค้นบทความ → สรุป → ตรวจ citation → ทำตาราง",
+      "งานวิจัยที่ดีต้องมี human judgment และ audit trail"
+    ],
+    activity: "เขียน workflow งานวิจัยของคุณ 1 เรื่อง แล้วระบุว่า AI จะช่วยขั้นตอนไหนได้บ้าง",
+    prompt: "Act as a research workflow coach. Help me map a social science research project into stages: topic refinement, literature review, research gap, methodology, data collection, analysis, writing, and ethics. For each stage, suggest AI-assisted tasks, risks, and human verification steps."
+  },
+  {
+    id: 2,
+    title: "AI-assisted Research Discovery",
+    icon: "📚",
+    goal: "ใช้ AI ช่วยค้น คัดกรอง และสังเคราะห์วรรณกรรมโดยไม่หลงเชื่อ citation ปลอม",
+    lessons: [
+      "เริ่มจาก research question ก่อนเลือก keyword",
+      "ใช้หลายเครื่องมือเปรียบเทียบ เช่น search engine, database, AI literature tools",
+      "ทำ evidence table: author/year, context, method, findings, limitation",
+      "ทุก citation ต้อง verify จากแหล่งจริงก่อนนำไปใช้"
+    ],
+    activity: "สร้าง search string 3 แบบ: กว้าง, กลาง, แคบ แล้วทำ evidence table อย่างน้อย 5 papers",
+    prompt: "You are my literature review assistant. Based on my topic, generate keyword clusters, synonyms, Boolean search strings, inclusion criteria, exclusion criteria, and an evidence extraction table template. Do not fabricate citations. Tell me exactly what I must verify manually."
+  },
+  {
+    id: 3,
+    title: "Topic Reflection & Search Planning",
+    icon: "🧭",
+    goal: "เปลี่ยนหัวข้อกว้าง ๆ ให้เป็นโจทย์วิจัยที่ค้นได้ วัดได้ และตอบได้",
+    lessons: [
+      "หัวข้อที่ดีต้องมี problem, population/context, phenomenon/variables, and contribution",
+      "Research gap มีหลายแบบ: empirical, theoretical, methodological, contextual, practical",
+      "คำถามวิจัยควรแคบพอที่จะตอบได้ด้วยข้อมูลจริง",
+      "อย่าเริ่มเขียน proposal ก่อนเห็น landscape ของวรรณกรรม"
+    ],
+    activity: "ใช้ Gap Analyzer เพื่อเขียน gap statement 1 ย่อหน้า",
+    prompt: "Act as a critical research advisor. Challenge my research topic by asking 10 diagnostic questions about significance, feasibility, novelty, data access, ethics, and contribution. Then propose 3 refined research questions."
+  },
+  {
+    id: 4,
+    title: "From Topic to Research Design",
+    icon: "🧪",
+    goal: "ออกแบบ problem statement, RQ, objectives, framework และ methodology ให้สอดคล้องกัน",
+    lessons: [
+      "ทุกส่วนของ proposal ต้อง align กัน: gap → RQ → objectives → methods → analysis",
+      "Qualitative เหมาะกับ meaning/process/experience",
+      "Quantitative เหมาะกับ association/effect/prevalence/prediction",
+      "Mixed methods เหมาะเมื่อคำถามต้องการทั้งตัวเลขและคำอธิบายเชิงลึก"
+    ],
+    activity: "กรอก Research Proposal Canvas แล้วสร้าง summary",
+    prompt: "Review my research design for alignment. Check whether the problem statement, research gap, research questions, objectives, conceptual framework, sampling, instruments, and analysis plan are logically consistent. Identify mismatches and suggest revisions."
+  },
+  {
+    id: 5,
+    title: "Proposal Writing & AI Disclosure",
+    icon: "📝",
+    goal: "เขียน proposal ที่โปร่งใส ตรวจสอบได้ และใช้ AI อย่างรับผิดชอบ",
+    lessons: [
+      "AI Use Disclosure ควรระบุว่าใช้ AI ทำอะไร ไม่ใช้ทำอะไร และตรวจสอบอย่างไร",
+      "ห้ามส่งข้อมูลส่วนบุคคลหรือข้อมูลอ่อนไหวเข้าเครื่องมือที่ไม่ปลอดภัย",
+      "ต้องตรวจ fabricated references, bias, privacy, and interpretation errors",
+      "การใช้ AI ควรช่วยเพิ่มคุณภาพ ไม่ใช่แทนความรับผิดชอบของผู้วิจัย"
+    ],
+    activity: "เขียน AI disclosure 1 ย่อหน้า + checklist การ verify citation",
+    prompt: "Draft an AI use disclosure statement for my research proposal. Include how AI was used, what tasks were not delegated to AI, how outputs were verified, privacy safeguards, citation verification, and researcher responsibility."
+  }
+];
+
+const quiz = [
+  {
+    q: "ข้อใดคือความเสี่ยงสำคัญที่สุดเมื่อใช้ AI ช่วย literature review?",
+    options: ["AI ตอบช้า", "AI สร้าง citation หรือข้อมูลที่ไม่มีอยู่จริง", "AI ใช้ภาษาอังกฤษ", "AI ทำตารางไม่ได้"],
+    ans: 1,
+    why: "AI อาจ fabricate references หรือสรุปผิด จึงต้อง verify ทุกแหล่งจากฐานข้อมูลจริง"
+  },
+  {
+    q: "ถ้าต้องการศึกษาประสบการณ์ของครูในการใช้ AI ในห้องเรียน ควรเริ่มจาก design ใด?",
+    options: ["Qualitative", "Randomized controlled trial", "Time series", "Cost-benefit only"],
+    ans: 0,
+    why: "ประสบการณ์ ความหมาย และกระบวนการเหมาะกับ qualitative design เช่น interview หรือ focus group"
+  },
+  {
+    q: "Research gap แบบ contextual gap หมายถึงอะไร?",
+    options: ["ยังไม่มีทฤษฎี", "ยังไม่เคยใช้สถิติขั้นสูง", "ยังไม่มีหลักฐานในบริบท/ประชากรเฉพาะ", "ยังไม่มี AI tool"],
+    ans: 2,
+    why: "Contextual gap คือความรู้เดิมอาจมีในต่างบริบท แต่ยังไม่ชัดในบริบทที่เราจะศึกษา"
+  },
+  {
+    q: "AI Use Disclosure ควรมีอะไร?",
+    options: ["บอกว่าใช้ AI แล้วจบ", "ระบุงานที่ใช้ AI วิธีตรวจสอบ และความรับผิดชอบของผู้วิจัย", "ไม่ต้องเขียนถ้าใช้แค่แก้ภาษา", "ให้ AI เขียนแทนทั้งหมด"],
+    ans: 1,
+    why: "Disclosure ที่ดีต้องโปร่งใสและตรวจสอบได้ ไม่ใช่เพียงบอกว่าใช้ AI"
+  },
+  {
+    q: "ข้อใดคือ alignment ที่ดีใน proposal?",
+    options: ["Gap ถามเรื่องทัศนคติ แต่วิธีวิจัยวัดรายได้เท่านั้น", "RQ, objectives, framework, methods และ analysis เชื่อมต่อกัน", "ใช้เครื่องมือเยอะที่สุด", "ตั้งคำถามกว้างเพื่อให้ครอบคลุม"],
+    ans: 1,
+    why: "Proposal ที่ดีต้องมีตรรกะต่อเนื่องจากปัญหาถึงวิธีวิเคราะห์"
+  }
+];
+
+const ethicsItems = [
+  "ตรวจสอบ citation ทุกชิ้นจากแหล่งจริง",
+  "ไม่ส่งข้อมูลส่วนบุคคล/ข้อมูลอ่อนไหวเข้า AI ที่ไม่ปลอดภัย",
+  "บันทึกว่าใช้ AI ในขั้นตอนไหนและแก้ไขอะไร",
+  "ตรวจ bias จากคำถาม เครื่องมือ และ interpretation",
+  "แยกข้อเท็จจริงออกจากข้อเสนอแนะของ AI",
+  "ให้ผู้วิจัยเป็นผู้ตัดสินใจขั้นสุดท้าย",
+  "จัดทำ AI Use Disclosure ใน proposal/manuscript"
+];
+
+let state = JSON.parse(localStorage.getItem("aiResearchAppState") || "{}");
+let completed = state.completed || {};
+let currentModule = state.currentModule || 1;
+let quizIndex = state.quizIndex || 0;
+let quizScore = state.quizScore || 0;
+
+function scrollToId(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+function saveState(){
+  const fields = ["sprintGoal","title","background","researchGap","rq","objectives","framework","methodology","ethics"];
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) state[id] = el.value;
+  });
+  state.completed = completed;
+  state.currentModule = currentModule;
+  state.quizIndex = quizIndex;
+  state.quizScore = quizScore;
+  localStorage.setItem("aiResearchAppState", JSON.stringify(state));
+  updateDashboard();
+}
+
+function loadState(){
+  Object.keys(state).forEach(id => {
+    const el = document.getElementById(id);
+    if(el && typeof state[id] === "string") el.value = state[id];
+  });
+}
+
+function updateDashboard(){
+  const total = modules.length;
+  const done = Object.values(completed).filter(Boolean).length;
+  const pct = Math.round((done/total)*100);
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressText").innerText = pct + "% completed";
+  document.getElementById("badgeText").innerText = pct === 100 ? "Research AI Ready" : pct >= 60 ? "กำลังเชี่ยวชาญ" : pct >= 20 ? "กำลังเรียนรู้" : "เริ่มต้น";
+
+  const goal = document.getElementById("sprintGoal")?.value || "";
+  const tip = document.getElementById("sprintTip");
+  if(tip){
+    const tips = {
+      "ตั้งโจทย์วิจัยให้ชัด":"เริ่มที่ Module 3 แล้วใช้ Gap Analyzer",
+      "ค้นและสังเคราะห์วรรณกรรม":"เริ่มที่ Module 2 แล้วใช้ Literature Planner",
+      "ออกแบบวิธีวิจัย":"เริ่มที่ Module 4 แล้วใช้ Methodology Builder",
+      "เขียน Proposal ฉบับแรก":"กรอก Research Canvas ให้ครบ 8 ช่อง",
+      "ตรวจจริยธรรมและ AI disclosure":"เริ่มที่ Module 5 และทำ Responsible AI Checklist"
+    };
+    tip.innerText = tips[goal] || "";
+  }
+  updateChart();
+}
+
+function renderModules(){
+  const grid = document.getElementById("moduleGrid");
+  grid.innerHTML = modules.map(m => `
+    <button onclick="selectModule(${m.id})" class="module-card text-left rounded-3xl p-5 shadow-xl bg-white border ${currentModule===m.id?'ring-4 ring-blue-300':''}">
+      <div class="flex items-center justify-between">
+        <div class="text-4xl">${m.icon}</div>
+        <input type="checkbox" ${completed[m.id]?'checked':''} onclick="event.stopPropagation(); toggleComplete(${m.id}, this.checked)" class="w-5 h-5">
+      </div>
+      <h3 class="mt-4 font-extrabold text-lg">Module ${m.id}</h3>
+      <p class="font-bold text-slate-800 mt-1">${m.title}</p>
+      <p class="text-sm text-slate-600 mt-2">${m.goal}</p>
+    </button>
+  `).join("");
+
+  const tabs = document.getElementById("moduleTabs");
+  tabs.innerHTML = modules.map(m => `
+    <button onclick="selectModule(${m.id})" class="px-4 py-2 rounded-2xl font-bold ${currentModule===m.id?'active-tab':'bg-white border'}">
+      ${m.icon} M${m.id}
+    </button>
+  `).join("");
+  renderModuleContent();
+}
+
+function selectModule(id){
+  currentModule = id;
+  saveState();
+  renderModules();
+}
+
+function toggleComplete(id, val){
+  completed[id] = val;
+  saveState();
+  renderModules();
+}
+
+function renderModuleContent(){
+  const m = modules.find(x => x.id === currentModule);
+  document.getElementById("moduleContent").innerHTML = `
+    <div class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2">
+        <div class="flex items-center gap-3">
+          <div class="text-5xl">${m.icon}</div>
+          <div>
+            <h2 class="text-3xl font-extrabold">Module ${m.id}: ${m.title}</h2>
+            <p class="text-slate-700 mt-1">${m.goal}</p>
+          </div>
+        </div>
+        <div class="mt-6 grid md:grid-cols-2 gap-4">
+          ${m.lessons.map((l,i)=>`
+            <div class="rounded-3xl bg-white p-5 border">
+              <div class="text-sm font-bold text-blue-700">Key Idea ${i+1}</div>
+              <p class="mt-2 leading-7">${l}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+      <div class="rounded-3xl bg-slate-900 text-white p-5">
+        <h3 class="font-extrabold text-xl">Workshop Task</h3>
+        <p class="mt-3 leading-7 text-slate-200">${m.activity}</p>
+        <h3 class="font-extrabold text-xl mt-6">Prompt Template</h3>
+        <textarea class="mt-3 w-full h-64 rounded-2xl p-4 text-slate-900">${m.prompt}</textarea>
+        <button onclick="navigator.clipboard.writeText(\`${m.prompt.replace(/`/g, "\\`")}\`); toast('Copied prompt')" class="mt-3 w-full px-4 py-3 rounded-2xl bg-white text-slate-900 font-bold">Copy Module Prompt</button>
+      </div>
+    </div>
+  `;
+}
+
+function buildPrompt(){
+  const c = val("pbContext"), o = val("pbObjective"), s = val("pbStyle"), t = val("pbTone"), a = val("pbAudience"), r = val("pbResponse");
+  const prompt = `Context:
+${c || "[ใส่บริบทงานวิจัย]"}
+
+Objective:
+${o || "[ใส่เป้าหมายที่ต้องการให้ AI ช่วย]"}
+
+Style:
+${s || "[ใส่รูปแบบคำตอบที่ต้องการ]"}
+
+Tone:
+${t || "[ใส่น้ำเสียง]"}
+
+Audience:
+${a || "[ใส่กลุ่มผู้อ่าน]"}
+
+Response Format:
+${r || "[ใส่รูปแบบผลลัพธ์]"}
+
+Important constraints:
+- Do not fabricate citations or facts.
+- Clearly separate evidence-based statements from assumptions.
+- Provide verification steps.
+- Ask clarifying questions only if essential; otherwise make reasonable assumptions and label them.
+- Output in Thai academic style.`;
+  document.getElementById("promptOutput").value = prompt;
+}
+
+function buildLitPlan(){
+  const topic = val("litTopic"), pop = val("litPopulation"), concept = val("litConcept"), outcome = val("litOutcome");
+  const html = `
+    <h4 class="font-extrabold text-lg">Search Strategy</h4>
+    <p><b>Topic:</b> ${esc(topic || "ยังไม่ได้ระบุ")}</p>
+    <div class="mt-3 grid gap-2">
+      <div class="p-3 rounded-2xl bg-blue-50"><b>Keyword Cluster 1 — Population/Context:</b><br>${esc(pop || "ระบุ population/context")} OR related synonyms</div>
+      <div class="p-3 rounded-2xl bg-purple-50"><b>Keyword Cluster 2 — Concept:</b><br>${esc(concept || "ระบุ concept")} OR related theories</div>
+      <div class="p-3 rounded-2xl bg-pink-50"><b>Keyword Cluster 3 — Outcome/Phenomenon:</b><br>${esc(outcome || "ระบุ outcome/phenomenon")} OR perception OR adoption OR barriers OR facilitators</div>
+    </div>
+    <h4 class="font-extrabold text-lg mt-4">Boolean Draft</h4>
+    <pre class="whitespace-pre-wrap bg-slate-900 text-white rounded-2xl p-4 text-xs">("${esc(pop || "population")}") AND ("${esc(concept || "concept")}") AND ("${esc(outcome || "outcome")}")</pre>
+    <h4 class="font-extrabold text-lg mt-4">Evidence Table Columns</h4>
+    <p>Author/Year | Country/Context | Design | Sample | Instrument | Key Findings | Limitations | Relevance to Gap | Citation Verified?</p>
+    <h4 class="font-extrabold text-lg mt-4">Manual Verification</h4>
+    <ul class="list-disc list-inside">
+      <li>ตรวจ DOI/URL จริง</li>
+      <li>อ่าน abstract และ method เอง</li>
+      <li>แยก systematic review ออกจาก primary study</li>
+      <li>บันทึกเหตุผล inclusion/exclusion</li>
+    </ul>
+  `;
+  document.getElementById("litOutput").innerHTML = html;
+}
+
+function analyzeGap(){
+  const knownText = val("known"), unknownText = val("unknown"), methodGapText = val("methodGap");
+  const out = `Research Gap Statement Draft:
+
+งานวิจัยที่ผ่านมาแสดงให้เห็นว่า ${knownText || "[สรุปสิ่งที่ทราบแล้วจากวรรณกรรม]"} อย่างไรก็ตาม ยังมีข้อจำกัดหรือประเด็นที่ยังไม่ชัดเจน ได้แก่ ${unknownText || "[ระบุสิ่งที่ยังไม่รู้/ข้อถกเถียง]"} นอกจากนี้ วิธีการศึกษาที่ผ่านมายังมีข้อจำกัดด้าน ${methodGapText || "[ระบุข้อจำกัดเชิงวิธีวิจัย/กลุ่มตัวอย่าง/บริบท/เครื่องมือ]"} ดังนั้น งานวิจัยนี้จึงมุ่งศึกษาเพื่อเติมเต็มช่องว่างดังกล่าว โดยออกแบบวิธีวิจัยที่สอดคล้องกับบริบทและสามารถสร้างองค์ความรู้ที่นำไปใช้ได้จริง`;
+  document.getElementById("gapOutput").value = out;
+}
+
+function buildMethod(){
+  const type = val("methodType"), setting = val("methodSetting"), sample = val("methodSample"), instrument = val("methodInstrument");
+  let body = "";
+  if(type === "Qualitative"){
+    body = `Study Design: Qualitative descriptive / phenomenological / case study design
+Setting: ${setting || "[ระบุพื้นที่ศึกษา]"}
+Participants: ${sample || "[ระบุผู้ให้ข้อมูลหลัก]"}
+Sampling: purposive sampling with maximum variation if appropriate
+Data Collection: semi-structured interviews / focus groups using ${instrument || "[interview guide]"}
+Data Analysis: thematic analysis, coding by at least two reviewers, reflexive memo
+Trustworthiness: credibility, transferability, dependability, confirmability
+Ethics: consent, confidentiality, anonymization, secure data storage`;
+  } else if(type === "Quantitative"){
+    body = `Study Design: Cross-sectional / correlational / quasi-experimental design
+Setting: ${setting || "[ระบุพื้นที่ศึกษา]"}
+Sample: ${sample || "[ระบุกลุ่มตัวอย่างและขนาดตัวอย่าง]"}
+Instrument: ${instrument || "[questionnaire/validated scale]"}
+Variables: define independent, dependent, confounders
+Data Analysis: descriptive statistics, bivariate analysis, regression/modeling as appropriate
+Validity/Reliability: content validity, pilot testing, Cronbach's alpha if applicable
+Ethics: consent, privacy, data minimization`;
+  } else {
+    body = `Study Design: Mixed methods design, e.g. explanatory sequential or exploratory sequential
+Setting: ${setting || "[ระบุพื้นที่ศึกษา]"}
+Participants/Sample: ${sample || "[ระบุทั้ง quantitative sample และ qualitative participants]"}
+Instruments: ${instrument || "[questionnaire + interview guide]"}
+Phase 1: quantitative/qualitative data collection
+Phase 2: follow-up qualitative/quantitative explanation or expansion
+Integration: merge, connect, or embed findings using joint display
+Rationale: use numbers to show pattern and qualitative data to explain meaning/process
+Ethics: consent for both phases, privacy, clear data linkage plan`;
+  }
+  document.getElementById("methodOutput").value = body;
+}
+
+function generateProposal(){
+  const text = `ชื่อเรื่อง:
+${val("title") || "[Working title]"}
+
+ปัญหาและความสำคัญ:
+${val("background") || "[Background problem]"}
+
+ช่องว่างงานวิจัย:
+${val("researchGap") || "[Research gap]"}
+
+คำถามวิจัย:
+${val("rq") || "[Research questions]"}
+
+วัตถุประสงค์:
+${val("objectives") || "[Objectives]"}
+
+กรอบแนวคิด:
+${val("framework") || "[Conceptual framework]"}
+
+ระเบียบวิธีวิจัย:
+${val("methodology") || "[Methodology]"}
+
+จริยธรรมและการเปิดเผยการใช้ AI:
+${val("ethics") || "[Ethics & AI disclosure]"}
+
+Mini Abstract Draft:
+งานวิจัยนี้มีเป้าหมายเพื่อศึกษาประเด็นตามชื่อเรื่องข้างต้น โดยเริ่มจากปัญหาและช่องว่างที่ระบุไว้ นำไปสู่คำถามวิจัยและวัตถุประสงค์ที่สอดคล้องกัน ใช้กรอบแนวคิดเพื่ออธิบายความสัมพันธ์ของตัวแปรหรือประเด็นสำคัญ และออกแบบระเบียบวิธีวิจัยที่เหมาะสมกับลักษณะคำถาม พร้อมคำนึงถึงจริยธรรมการวิจัย ความเป็นส่วนตัวของข้อมูล และการใช้ AI อย่างโปร่งใส`;
+  document.getElementById("proposalOutput").innerText = text;
+  saveState();
+}
+
+function renderEthics(){
+  const box = document.getElementById("ethicsChecklist");
+  box.innerHTML = ethicsItems.map((it, i)=>`
+    <label class="flex gap-3 items-start bg-white rounded-2xl p-3 border">
+      <input type="checkbox" class="mt-1 w-5 h-5" onchange="saveEthics(${i}, this.checked)" ${state["ethic"+i]?'checked':''}>
+      <span>${it}</span>
+    </label>
+  `).join("");
+}
+
+function saveEthics(i, checked){
+  state["ethic"+i] = checked;
+  localStorage.setItem("aiResearchAppState", JSON.stringify(state));
+}
+
+function buildPitch(){
+  const p = val("pitchProblem"), g = val("pitchGap"), m = val("pitchMethod"), c = val("pitchContribution");
+  document.getElementById("pitchOutput").value = `Mini Presentation Script:
+
+1) Opening:
+งานวิจัยนี้เริ่มจากปัญหาสำคัญคือ ${p || "[ระบุปัญหา]"}
+
+2) Research Gap:
+แม้วรรณกรรมเดิมจะมีข้อมูลบางส่วน แต่ยังขาดความเข้าใจเรื่อง ${g || "[ระบุช่องว่าง]"}
+
+3) Research Question:
+คำถามหลักคือ “เราจะเข้าใจหรืออธิบายประเด็นนี้ในบริบทที่ศึกษาได้อย่างไร?”
+
+4) Method:
+งานนี้จะใช้วิธี ${m || "[ระบุวิธีวิจัย]"} เพื่อเก็บและวิเคราะห์ข้อมูลอย่างเป็นระบบ
+
+5) Contribution:
+ผลที่คาดว่าจะได้รับคือ ${c || "[ระบุประโยชน์/องค์ความรู้ใหม่]"} ซึ่งสามารถต่อยอดเชิงวิชาการและเชิงปฏิบัติได้
+
+6) Responsible AI:
+ผู้วิจัยใช้ AI เพื่อช่วยระดมความคิด จัดโครงสร้าง และตรวจภาษา แต่ตรวจสอบข้อมูล citation และการตีความด้วยตนเองทั้งหมด`;
+}
+
+function renderQuiz(){
+  const box = document.getElementById("quizBox");
+  if(quizIndex >= quiz.length){
+    const pct = Math.round((quizScore/quiz.length)*100);
+    box.innerHTML = `
+      <div class="rounded-3xl bg-white p-6 border text-center">
+        <div class="text-5xl">🏆</div>
+        <h3 class="text-2xl font-extrabold mt-3">Quiz Completed</h3>
+        <p class="mt-2 text-lg">คะแนนของคุณ: <b>${quizScore}/${quiz.length}</b> (${pct}%)</p>
+        <p class="mt-3 text-slate-700">${pct >= 80 ? "พร้อมใช้ AI ช่วยออกแบบงานวิจัยอย่างรับผิดชอบ" : "แนะนำทบทวน Module 2, 4 และ 5 อีกครั้ง"}</p>
+      </div>`;
+    return;
+  }
+  const item = quiz[quizIndex];
+  box.innerHTML = `
+    <div class="rounded-3xl bg-white p-6 border">
+      <div class="text-sm font-bold text-blue-700">Question ${quizIndex+1}/${quiz.length}</div>
+      <h3 class="text-xl font-extrabold mt-2">${item.q}</h3>
+      <div class="mt-5 grid gap-3">
+        ${item.options.map((op,i)=>`
+          <button onclick="answerQuiz(${i})" class="text-left px-4 py-3 rounded-2xl border hover:bg-blue-50">${op}</button>
+        `).join("")}
+      </div>
+      <div id="quizFeedback" class="mt-4"></div>
+    </div>
+  `;
+}
+
+function answerQuiz(i){
+  const item = quiz[quizIndex];
+  const ok = i === item.ans;
+  if(ok) quizScore++;
+  document.getElementById("quizFeedback").innerHTML = `
+    <div class="p-4 rounded-2xl ${ok?'bg-emerald-50 text-emerald-800 border border-emerald-200':'bg-rose-50 text-rose-800 border border-rose-200'}">
+      <b>${ok?'ถูกต้อง':'ยังไม่ใช่'}</b><br>${item.why}
+      <div class="mt-3">
+        <button onclick="nextQuiz()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">Next</button>
+      </div>
+    </div>
+  `;
+}
+
+function nextQuiz(){
+  quizIndex++;
+  saveState();
+  renderQuiz();
+}
+
+function restartQuiz(){
+  quizIndex = 0; quizScore = 0; saveState(); renderQuiz();
+}
+
+let chart;
+function updateChart(){
+  const done = Object.values(completed).filter(Boolean).length;
+  const data = [
+    completed[1]?80:30,
+    completed[2]?80:25,
+    completed[3]?80:25,
+    completed[4]?80:25,
+    completed[5]?80:25,
+  ];
+  const ctx = document.getElementById("skillChart");
+  if(!ctx) return;
+  if(chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type: "radar",
+    data: {
+      labels: ["AI Basics","Discovery","Gap/RQ","Design","Ethics"],
+      datasets: [{ label: "Skill", data: data, fill: true }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { r: { beginAtZero: true, max: 100, ticks: { display:false } } } }
+  });
+}
+
+function resetProgress(){
+  completed = {};
+  state.completed = {};
+  saveState();
+  renderModules();
+  toast("Progress reset");
+}
+
+function printReport(){
+  generateProposal();
+  document.getElementById("printReportContent").innerText = document.getElementById("proposalOutput").innerText;
+  window.print();
+}
+
+function copyText(id){
+  const el = document.getElementById(id);
+  el.select();
+  document.execCommand("copy");
+  toast("Copied");
+}
+
+function toast(msg){
+  const el = document.createElement("div");
+  el.className = "fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl z-50";
+  el.innerText = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1700);
+}
+
+function val(id){ return document.getElementById(id)?.value.trim() || ""; }
+function esc(s){ return (s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+
+function init(){
+  renderModules();
+  renderEthics();
+  renderQuiz();
+  loadState();
+  updateDashboard();
+  document.querySelectorAll("input, textarea, select").forEach(el => {
+    el.addEventListener("change", saveState);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
